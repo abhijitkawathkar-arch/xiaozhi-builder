@@ -4,6 +4,8 @@
 name: Build XiaoZhi Firmware
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       board:
@@ -25,12 +27,16 @@ on:
         description: 'UI language code'
         required: false
         type: string
-        default: 'vi_VN'
+        default: 'en_US'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BOARD: ${{ inputs.board || 'bread-compact-wifi' }}
+      CHIP: ${{ inputs.chip || 'esp32s3' }}
+      LANGUAGE: ${{ inputs.language || 'en_US' }}
 
     steps:
       # 1. Checkout repository and firmware submodules
@@ -58,7 +64,7 @@ jobs:
           set -e
 
           echo "=== Generated board config ==="
-          head -60 xiaozhi-esp32/main/boards/${{ inputs.board }}/config.h
+          head -60 xiaozhi-esp32/main/boards/${{ env.BOARD }}/config.h
 
           echo ""
           echo "=== Generated sdkconfig.defaults ==="
@@ -97,7 +103,7 @@ jobs:
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: v6.0.2
-          target: ${{ inputs.chip }}
+          target: ${{ env.CHIP }}
           path: xiaozhi-esp32
 
       # 6. Verify actual compiled configuration
@@ -161,7 +167,7 @@ jobs:
           cp xiaozhi-esp32/build/partition_table/*.bin output/ 2>/dev/null || true
 
           cp xiaozhi-esp32/sdkconfig output/sdkconfig.txt
-          cp xiaozhi-esp32/main/boards/${{ inputs.board }}/config.h output/
+          cp xiaozhi-esp32/main/boards/${{ env.BOARD }}/config.h output/
 
           echo "=== Firmware artifacts ==="
           ls -lh output/
@@ -171,7 +177,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: xiaozhi-firmware-${{ inputs.board }}-${{ inputs.chip }}
+          name: xiaozhi-firmware-${{ env.BOARD }}-${{ env.CHIP }}
           path: output/
           retention-days: 90
 
@@ -181,9 +187,9 @@ jobs:
         run: |
           echo "### Firmware Built Successfully" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Board:** ${{ inputs.board }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Chip:** ${{ inputs.chip }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Language:** ${{ inputs.language }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Board:** ${{ env.BOARD }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Chip:** ${{ env.CHIP }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Language:** ${{ env.LANGUAGE }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Flash:** 4MB" >> $GITHUB_STEP_SUMMARY
           echo "- **Partition table:** partitions/v2/4m.csv" >> $GITHUB_STEP_SUMMARY
           echo "- **OLED:** SSD1306 128x64" >> $GITHUB_STEP_SUMMARY
