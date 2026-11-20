@@ -1,7 +1,6 @@
-
 {
- "board": "bread-compact-wifi",
- "display": "ssd1306_128x64",
+  "board": "bread-compact-wifi",
+  "display": "ssd1306_128x64",
   "chip": "esp32s3",
   "language": "en_US",
   "pins": {
@@ -12,7 +11,6 @@
     "spk_bclk": 8,
     "spk_lrck": 9,
     "display_sda": 1,
-    "display_scl": 2,
-    "touch_btn": 10
+    "display_scl": 2
   }
 }

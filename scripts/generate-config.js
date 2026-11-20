@@ -23,6 +23,11 @@ CONFIG_SPIRAM_TYPE_AUTO=y
 CONFIG_SPIRAM_SPEED_40M=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/v2/4m.csv"
+
+# English WakeNet Wake Word: "Hi ESP"
+CONFIG_USE_AFE_WAKE_WORD=y
+CONFIG_SR_WN_WN9_HIESP=y
+# CONFIG_SR_WN_WN9_NIHAOXIAOZHI_TTS is not set
 `;
 
 function removeHardwareSettings(content) {
@@ -36,7 +41,9 @@ function removeHardwareSettings(content) {
     .replace(/^#?\s*CONFIG_SPIRAM(?:=.*)?\r?\n/gm, '')
     .replace(/^#?\s*CONFIG_SPIRAM_MODE_(?:QUAD|OCT)(?:=.*)?\r?\n/gm, '')
     .replace(/^#?\s*CONFIG_SPIRAM_TYPE_(?:AUTO|ESPPSRAM16|ESPPSRAM32|ESPPSRAM64)(?:=.*)?\r?\n/gm, '')
-    .replace(/^#?\s*CONFIG_SPIRAM_SPEED_(?:40M|80M|120M)(?:=.*)?\r?\n/gm, '');
+    .replace(/^#?\s*CONFIG_SPIRAM_SPEED_(?:40M|80M|120M)(?:=.*)?\r?\n/gm, '')
+    .replace(/^#?\s*CONFIG_SR_WN_.*?\r?\n/gm, '')
+    .replace(/^#?\s*CONFIG_USE_AFE_WAKE_WORD.*?\r?\n/gm, '');
 }
 
 function applyHardwareSettings(content) {
@@ -72,6 +79,13 @@ function main(cfg) {
 
   if (cfg.pins) {
     configH = applyPinOverrides(configH, cfg.pins);
+  }
+
+  if (!cfg.pins || cfg.pins.touch_btn === null || cfg.pins.touch_btn === undefined) {
+    configH = configH.replace(
+      /^#define TOUCH_BUTTON_GPIO\b.*$/gm,
+      '// #define TOUCH_BUTTON_GPIO'
+    );
   }
 
   if (cfg.onboard_led === false) {
