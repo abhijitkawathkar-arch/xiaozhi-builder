@@ -84,7 +84,7 @@ function main(cfg) {
   if (!cfg.pins || cfg.pins.touch_btn === null || cfg.pins.touch_btn === undefined) {
     configH = configH.replace(
       /^#define TOUCH_BUTTON_GPIO\b.*$/gm,
-      '// #define TOUCH_BUTTON_GPIO'
+      '#define TOUCH_BUTTON_GPIO GPIO_NUM_NC'
     );
   }
 
