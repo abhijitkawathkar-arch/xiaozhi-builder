@@ -4,8 +4,8 @@
   "chip": "esp32s3",
   "language": "en_US",
   "pins": {
-    "mic_ws": 4,
-    "mic_sck": 5,
+    "mic_ws": 5,
+    "mic_sck": 4,
     "mic_din": 6,
     "spk_dout": 7,
     "spk_bclk": 1,
